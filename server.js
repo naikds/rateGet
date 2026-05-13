@@ -49,7 +49,7 @@ fastify.listen(
   }
 );
 
-fastify.post("/scrape", async (request, reply) => {
+fastify.get("/", async (request, reply) => {
   const url = `https://puddle.farm/player/220301113915281455/RA`;
 
   try {
@@ -71,12 +71,13 @@ fastify.post("/scrape", async (request, reply) => {
 
     await page.goto(url, { waitUntil: "networkidle2" });
 
-    // ページ全体HTML
     const html = await page.content();
 
     await browser.close();
 
-    return reply.send({ body: html });
+    // ブラウザでそのまま表示
+    reply.type("text/html").send(html);
+
   } catch (error) {
     console.error("Error:", error);
     return reply.status(500).send({ error: "Scraping failed" });
